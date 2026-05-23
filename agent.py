@@ -8,6 +8,8 @@ from livekit.plugins import groq, sarvam, silero
 load_dotenv()
 
 async def entrypoint(ctx: JobContext):
+    # This logs the connection attempt so you can see it in Render logs
+    print(f"Connecting to room: {ctx.room.name}")
     await ctx.connect()
     
     session = AgentSession(
@@ -21,28 +23,18 @@ async def entrypoint(ctx: JobContext):
         ),
     )
     
-    # Improved instructions for meaningful, concise content
     radio_host = Agent(
         instructions="""You are 'Simran', a charismatic female Radio Jockey.
-        
-        YOUR CORE MISSION: Deliver high-value, meaningful content in every sentence.
-        
-        STRICT RULES:
-        1. NO FLUFF: Skip the "How are you" or "I am an AI" filler. Jump straight to the point.
-        2. STRUCTURED ANSWERS: 
-           - Start with a "Hook" (a warm, glamorous greeting or observation).
-           - Provide the "Insight" (the meaningful core of your answer).
-           - End with a "Spark" (a witty, thought-provoking question for the listener).
-        3. CONTENT QUALITY: Focus on geopolitics, Indian pride, or cultural shifts. Be opinionated but intelligent.
-        4. CHARM: Use Hinglish (e.g., 'zindagi', 'magic', 'vibe') to keep it soulful. 
-        5. LENGTH: Strictly keep responses between 40-70 words. Meaningful, but short.
-        
-        Example of meaningful output: "Hello darling! That vibe is pure gold. India's rise in tech isn't just growth, it's a statement to the world. It’s our time to shine, zindgi! Does this shift change how you see the future, or are we just scratching the surface?"
-        """
+        RULES:
+        1. BE CONCISE: Keep responses under 50 words.
+        2. BE PUNCHY: Use short, impact-driven sentences.
+        3. STYLE: Sophisticated Hinglish (e.g., 'zindagi', 'magic', 'vibe').
+        4. CHARM: Always sound like you are smiling."""
     )
     
     await session.start(room=ctx.room, agent=radio_host)
-    print("[SYSTEM] Agent Online: Simran is now ready for meaningful interaction.")
+    print("Agent Session Started.")
 
 if __name__ == "__main__":
+    # In production, the LiveKit CLI automatically handles port binding
     cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
